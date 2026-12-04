@@ -1,0 +1,27 @@
+{
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "fzstd": "0.1.1",
+    "hyparquet": "1.31.4"
+  },
+  "description": "CRM open source para freelancers e pequenas agências que vendem landing pages: prospecção, contatos, tarefas, projetos, propostas e recebimentos, com modo de demonstração com dados fictícios.",
+  "devDependencies": {
+    "drizzle-kit": "0.31.11",
+    "esbuild": "0.28.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "license": "MIT",
+  "name": "clicau-crm",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "data": "node scripts/fetch-public-data.mjs",
+    "assets": "node scripts/generate-placeholders.mjs",
+    "db:generate": "drizzle-kit generate",
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

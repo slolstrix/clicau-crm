@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /studio
+Disallow: /studio.html
+Disallow: /kit
+Disallow: /kit.html
+Disallow: /api/
+Disallow: /demo/

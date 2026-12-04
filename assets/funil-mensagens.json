@@ -1,0 +1,40 @@
+{
+  "messages": [
+    {
+      "shortcut": "oi",
+      "when": "Primeiro contato",
+      "text": "Oi! Aqui é o Cauã, da Clicau. Vi que [empresa] está em [cidade] e queria apresentar nosso trabalho com [servico]. Posso mandar um exemplo?",
+      "next": "Aguardar resposta e, se houver interesse, enviar uma demonstração."
+    },
+    {
+      "shortcut": "exemplo",
+      "when": "Enviar demonstração",
+      "text": "Segue um exemplo de [servico] que fizemos: uma página simples, com contato fácil e fotos do negócio. Quer ver como ficaria para [empresa]?",
+      "next": "Registrar se a pessoa abriu o exemplo e qual seção chamou atenção."
+    },
+    {
+      "shortcut": "duvida",
+      "when": "Responder dúvida sobre preço",
+      "text": "O valor depende do escopo: número de seções, fotos e prazo. Para [empresa], consigo montar uma proposta fechada depois de entender o que precisa. Pode me contar em poucas linhas?",
+      "next": "Montar a proposta com escopo, valor e prazo e registrar a decisão."
+    },
+    {
+      "shortcut": "prazo",
+      "when": "Responder dúvida sobre prazo",
+      "text": "Depois do aceite, o prazo é combinado na proposta e registrado no projeto. Para [servico] em [cidade], o prazo típico é informado antes do fechamento.",
+      "next": "Criar o projeto com o prazo combinado e a próxima ação."
+    },
+    {
+      "shortcut": "retorno",
+      "when": "Retomar conversa parada",
+      "text": "Oi! Retomando nossa conversa sobre [servico] para [empresa]: ainda faz sentido conversarmos? Sem compromisso — se não for o momento, me avisa e eu arquivei a ficha.",
+      "next": "Se não houver resposta, arquivar a ficha e registrar a tentativa."
+    },
+    {
+      "shortcut": "agradecer",
+      "when": "Após o aceite",
+      "text": "Obrigado pela confiança, [empresa]! Vou abrir o projeto de [servico] e te mandar o cronograma com os próximos passos.",
+      "next": "Criar o projeto, registrar a entrada e agendar a entrega."
+    }
+  ]
+}
