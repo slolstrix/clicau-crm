@@ -55,8 +55,9 @@ aprovado e autorização expressa — nada disso existe nesta versão.
   O catálogo de municípios (`data/cities.json`, 5.570 municípios do IBGE)
   e a geometria de Campinas estão incluídos e são regeneráveis com
   `npm run data` — ver `DATA_SOURCES.md`. O manifesto do Overture
-  (`src/overture-files.json`) continua como stub vazio: sem ele, a busca
-  usa a alternativa OpenStreetMap/Overpass, conforme `docs/SEARCH_FIX.md`.
+  (`src/overture-files.json`) está fixado na edição **2026-11-18.0** (16
+  arquivos Parquet) e é regenerável com `npm run overture`, conforme
+  `docs/SEARCH_FIX.md`.
 
 ## Estrutura
 

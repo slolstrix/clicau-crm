@@ -37,10 +37,11 @@ deve ser republicada pelo mantenedor antes de uso em produção — ver
 
 ## O que continua ausente (por decisão)
 
-- **Manifesto Overture** (`src/overture-files.json`): stub vazio. A busca
-  principal usa Overture Maps quando o manifesto existe; sem ele, o Worker
-  usa a alternativa OpenStreetMap/Overpass, conforme `docs/SEARCH_FIX.md`.
-  Regenerar o manifesto exige ler o catálogo STAC oficial do Overture
-  (`https://stac.overturemaps.org/catalog.json`) e os arquivos Parquet de
-  Places — trabalho futuro, documentado em `VALIDATION.md`.
+- **Manifesto Overture** (`src/overture-files.json`): fixado na edição
+  **2026-11-18.0** do catálogo STAC oficial
+  (`https://stac.overturemaps.org/catalog.json`), com 16 arquivos Parquet
+  de Places. Regenerável com `npm run overture`
+  (`scripts/fetch-overture-manifest.mjs`); a busca principal usa o
+  Overture quando o manifesto existe e o OpenStreetMap/Overpass como
+  alternativa, conforme `docs/SEARCH_FIX.md`.
 - **Dados reais de prospecção**: nunca entram neste repositório.

@@ -1,5 +1,19 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {matchesNiche,groupMatches,range} from '../src/overture.mjs';
+import {matchesNiche,groupMatches,range,release} from '../src/overture.mjs';
+import manifest from '../src/overture-files.json' with {type:'json'};
+
+test('manifesto Overture é válido e fixado numa edição real do catálogo STAC',()=>{
+ assert.match(release,/^\d{4}-\d{2}-\d{2}\.\d+$/);
+ assert.equal(manifest.release,release);
+ assert.ok(Array.isArray(manifest.files)&&manifest.files.length>0);
+ for(const file of manifest.files){
+  assert.match(file.url,/^https:\/\/overturemaps-us-west-2\.s3\.us-west-2\.amazonaws\.com\/release\/\d{4}-\d{2}-\d{2}\.\d+\/theme=places\/type=place\/part-\d+-.+\.zstd\.parquet$/);
+  assert.ok(Number.isSafeInteger(file.size)&&file.size>0);
+  assert.equal(file.bbox.length,4);
+  assert.ok(file.bbox.every(Number.isFinite));
+  assert.ok(file.bbox[0]<file.bbox[2]&&file.bbox[1]<file.bbox[3]);
+ }
+});
 
 test('categorias distinguem estética automotiva, salões e barbearias',()=>{
  const row=primary=>({taxonomy:{primary,hierarchy:[]}});

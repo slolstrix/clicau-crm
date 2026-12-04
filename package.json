@@ -17,6 +17,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "data": "node scripts/fetch-public-data.mjs",
+    "overture": "node scripts/fetch-overture-manifest.mjs",
     "assets": "node scripts/generate-placeholders.mjs",
     "db:generate": "drizzle-kit generate",
     "start": "node scripts/serve.mjs",

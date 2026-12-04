@@ -73,6 +73,16 @@ node scripts/generate-placeholders.mjs  # npm run assets
    placeholder `+55 19 90000-0000` / `wa.me/5519900000000` (8 ocorrências,
    todas placeholder).
 
+## Atualização — 2026-12-04: manifesto Overture regenerado (issue #1)
+
+- `src/overture-files.json` agora está fixado na edição **2026-11-18.0**
+  (16 arquivos Parquet, 12,0 GB), gerado por
+  `scripts/fetch-overture-manifest.mjs` (`npm run overture`) a partir do
+  catálogo STAC oficial. Validação ao vivo: busca por salões/barbearias em
+  Campinas/SP retornou 535 registros via Overture. `docs/SEARCH_FIX.md`,
+  `README.md` e `DATA_SOURCES.md` atualizados; teste de forma do manifesto
+  adicionado a `tests/overture.test.mjs`.
+
 ## O que permanece (não resolvido nesta fase)
 
 - **Manifesto Overture vazio** (`src/overture-files.json`, stub). A busca
