@@ -9,6 +9,19 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store=new CRMStore(renderStorage),state=()=>store.state;let research,campaigns,flow=[],messageValues={},currentTab='visao',listView=false,editorKind='',editorId='',editorContext='',ready=false;
 const titles={visao:'Visão geral',funil:'Contatos e funil',agenda:'Agenda',projetos:'Projetos',financeiro:'Financeiro',mensagens:'Mensagens',campanhas:'Campanhas',propostas:'Propostas',buscar:'Buscar empresas',ajustes:'Ajustes e backup'};
 const toast=text=>{$('#toast').textContent=text;$('#toast').hidden=false;clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('#toast').hidden=true,5000)};
+const DEMO_TOUR_KEY='clicau-demo-tour-seen';
+const DEMO_TOUR_STEPS=[
+ {title:'1 · Funil e fichas',text:'Estes 5 contatos são fictícios e estão marcados [DEMO]. Abra uma ficha para ver a necessidade, o valor previsto e o próximo passo de cada conversa.',tab:'funil'},
+ {title:'2 · Busca de empresas',text:'Em “Buscar empresas”, escolha um nicho e uma cidade para encontrar negócios reais em dados abertos. Nada é enviado sem a sua revisão.',tab:'buscar'},
+ {title:'3 · Propostas e recebimentos',text:'Monte a proposta, registre o aceite e acompanhe a entrada e o saldo em “Propostas” e “Financeiro”. Os valores aqui são só exemplos.',tab:'propostas'}
+];
+let demoTourStep=0;
+function demoTourSeen(){try{return localStorage.getItem(DEMO_TOUR_KEY)==='1'}catch{return true}}
+function demoTourFinish(){try{localStorage.setItem(DEMO_TOUR_KEY,'1')}catch{}const d=$('#demo-tour');if(d.open)d.close()}
+function demoTourShow(step){demoTourStep=step;const s=DEMO_TOUR_STEPS[step];$('#demo-tour-title').textContent=s.title;$('#demo-tour-text').textContent=s.text;$('#demo-tour-progress').textContent='Passo '+(step+1)+' de '+DEMO_TOUR_STEPS.length;$('#demo-tour-next').textContent=step===DEMO_TOUR_STEPS.length-1?'Concluir tour':'Próximo';tab(s.tab);if(!$('#demo-tour').open)$('#demo-tour').showModal()}
+function maybeShowDemoTour(){if(!store.demo||demoTourSeen())return;demoTourShow(0)}
+$('#demo-tour-next').onclick=()=>{if(demoTourStep>=DEMO_TOUR_STEPS.length-1)demoTourFinish();else demoTourShow(demoTourStep+1)};
+$('#demo-tour-skip').onclick=demoTourFinish;
 const btn=(action,label,id='',cls='secondary')=>`<button type="button" class="${cls}" data-action="${action}" ${id?`data-id="${esc(id)}"`:''}${action==='wa-message'?'disabled title="Envio bloqueado pelo proprietário"':''}>${action==='wa-message'?'WhatsApp bloqueado':label}</button>`;
 const empty=(title,desc,action='',label='')=>`<div class="empty-state"><div class="empty-icon">${icon('folder')}</div><h3>${esc(title)}</h3><p>${esc(desc)}</p>${action?btn(action,label):''}</div>`;
 const badge=(text,cls='')=>`<span class="badge ${cls}">${esc(text)}</span>`;
@@ -116,4 +129,4 @@ try{const r=await fetch('/assets/funil-mensagens.json');if(!r.ok)throw Error();f
 const variables=[...new Set(flow.flatMap(m=>missingVariables(m.text)))];$('#message-variables').innerHTML=variables.map(k=>`<label class="variable-label">${esc(k)}<input data-variable="${esc(k)}" placeholder="Completar ${esc(k)}"></label>`).join('');$$('[data-variable]').forEach(input=>input.oninput=()=>{messageValues[input.dataset.variable]=input.value;renderMessages()});
 $('#start-guide').open=activeLeads().length===0;
 document.addEventListener('pointerdown',()=>document.documentElement.dataset.input='pointer');document.addEventListener('keydown',()=>document.documentElement.dataset.input='keyboard');
-campaigns=initCampaigns({getState:state,onSave:()=>commit(),toast,download});ready=true;tab(location.hash.slice(1)||'visao');research=await initResearch({getState:state,onSave:()=>commit(),toast});
+campaigns=initCampaigns({getState:state,onSave:()=>commit(),toast,download});ready=true;tab(location.hash.slice(1)||'visao');maybeShowDemoTour();research=await initResearch({getState:state,onSave:()=>commit(),toast});
