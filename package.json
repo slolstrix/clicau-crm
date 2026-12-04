@@ -2,7 +2,8 @@
   "dependencies": {
     "drizzle-orm": "0.45.4",
     "fzstd": "0.1.1",
-    "hyparquet": "1.31.4"
+    "hyparquet": "1.31.4",
+    "overture-br": "*"
   },
   "description": "CRM open source para freelancers e pequenas agências que vendem landing pages: prospecção, contatos, tarefas, projetos, propostas e recebimentos, com modo de demonstração com dados fictícios.",
   "devDependencies": {
@@ -21,8 +22,11 @@
     "assets": "node scripts/generate-placeholders.mjs",
     "db:generate": "drizzle-kit generate",
     "start": "node scripts/serve.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs packages/overture-br/tests/*.test.mjs"
   },
+  "workspaces": [
+    "packages/*"
+  ],
   "type": "module",
   "version": "1.0.0"
 }

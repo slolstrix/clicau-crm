@@ -40,11 +40,14 @@ sendo o modelo de 1 página — o contrato real não foi fornecido. Ver
 
 ## O que continua ausente (por decisão)
 
-- **Manifesto Overture** (`src/overture-files.json`): fixado na edição
-  **2026-11-18.0** do catálogo STAC oficial
+- **Manifesto Overture** (`packages/overture-br/data/overture-files.json`):
+  fixado na edição **2026-11-18.0** do catálogo STAC oficial
   (`https://stac.overturemaps.org/catalog.json`), com 16 arquivos Parquet
   de Places. Regenerável com `npm run overture`
-  (`scripts/fetch-overture-manifest.mjs`); a busca principal usa o
-  Overture quando o manifesto existe e o OpenStreetMap/Overpass como
-  alternativa, conforme `docs/SEARCH_FIX.md`.
+  (`scripts/fetch-overture-manifest.mjs`, que delega ao pacote
+  `overture-br` e espelha o manifesto em `src/overture-files.json` por
+  compatibilidade); a busca principal usa o Overture quando o manifesto
+  existe e o OpenStreetMap/Overpass como alternativa, conforme
+  `docs/SEARCH_FIX.md`. A lógica de busca (Overture + IBGE) vive no pacote
+  `overture-br` (`packages/overture-br/`) e o Worker a importa dele.
 - **Dados reais de prospecção**: nunca entram neste repositório.
