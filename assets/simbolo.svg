@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Clicau">
-<rect width="64" height="64" rx="14" fill="#2849ef"/>
-<text x="32" y="43" font-family="sans-serif" font-size="34" font-weight="700" fill="#fff" text-anchor="middle">C</text>
-<path d="M44 44l10 6-4 2-3 6-3-2 3-6-5-2z" fill="#dfff8a"/>
+  <rect width="64" height="64" rx="14" fill="#2849f0"/>
+  <path d="M38.6 43 A14 14 0 1 0 38.6 21" fill="none" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round"/>
+  <polygon points="57,37 41,45 47,48 45,56" fill="#dfff8a"/>
 </svg>

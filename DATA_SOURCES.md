@@ -27,12 +27,15 @@ de pesquisa real seja commitado por acidente.
 
 ## Demais ativos (`assets/`)
 
-Logos, QR, imagens de catálogo e o PDF de contrato são **placeholders
-neutros gerados por `node scripts/generate-placeholders.mjs`** (ou
-`npm run assets`): blocos de cor da identidade visual, SVGs simples criados
-para esta cópia e um PDF de 1 página marcado como modelo. O QR placeholder
-**não é escaneável** e não codifica nenhum número. A marca real da Clicau
-deve ser republicada pelo mantenedor antes de uso em produção — ver
+Logos, QR e foto de perfil são a **marca real da Clicau** desde
+2026-12-04, recriada a partir do perfil comercial enviado pelo
+mantenedor (azul `#2849F0`, lima `#DFFF8A`): `simbolo.svg`,
+`logo-horizontal.svg` / `logo-horizontal.png`, `logo-branco.png` e
+`perfil-whatsapp.png`. O `qr-whatsapp.png` é um QR real e escaneável
+que abre uma conversa no WhatsApp comercial da Clicau (o número só
+existe codificado dentro da imagem). As imagens de catálogo e o cartão
+continuam sendo blocos de cor neutros, e o PDF de contrato continua
+sendo o modelo de 1 página — o contrato real não foi fornecido. Ver
 `assets/README.md`.
 
 ## O que continua ausente (por decisão)

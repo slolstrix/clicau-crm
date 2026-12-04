@@ -1,4 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" role="img" aria-label="Clicau">
-<rect width="240" height="64" rx="12" fill="#f5f3eb"/>
-<text x="20" y="42" font-family="sans-serif" font-size="30" font-weight="700" fill="#161b24">clicau<tspan fill="#2849ef">.</tspan></text>
+  <rect width="240" height="64" rx="12" fill="#2849f0"/>
+  <g transform="translate(10,8) scale(0.78)">
+    <path d="M38.6 43 A14 14 0 1 0 38.6 21" fill="none" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round"/>
+    <polygon points="57,37 41,45 47,48 45,56" fill="#dfff8a"/>
+  </g>
+  <text x="58" y="42" font-family="'DM Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#ffffff">clicau<tspan fill="#dfff8a">.</tspan></text>
 </svg>
