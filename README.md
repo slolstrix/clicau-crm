@@ -19,7 +19,10 @@ e campanhas em rascunho — tudo em uma interface simples, pensada para quem nã
 Abra `/studio?demo=1` na prévia local. A demonstração usa apenas dados
 fictícios (empresas, pessoas e valores marcados como `[DEMO]` em
 `src/crm-demo.js`) e armazenamento separado no navegador. Nenhum dado real de
-cliente está incluído neste repositório.
+cliente está incluído neste repositório. A demo cobre 5 nichos em 5 cidades e
+inclui um tour guiado de 3 passos na primeira abertura. O Studio tem seletor
+de idioma (PT/EN) em Ajustes — os textos da interface estão em
+`src/i18n.js`.
 
 ## Como rodar localmente
 
