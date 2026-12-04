@@ -1,5 +1,7 @@
 # Clicau CRM
 
+[![CI](https://github.com/slolstrix/clicau-crm/actions/workflows/ci.yml/badge.svg)](https://github.com/slolstrix/clicau-crm/actions/workflows/ci.yml)
+
 CRM open source para freelancers e pequenas agências que vendem landing pages:
 prospecção de empresas, contatos, tarefas, projetos, propostas, contas a receber
 e campanhas em rascunho — tudo em uma interface simples, pensada para quem não
