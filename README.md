@@ -167,7 +167,7 @@ aprovado e autorização expressa — nada disso existe nesta versão.
 | `packages/overture-br/` | Biblioteca reutilizável de busca por empresas (Overture Maps + IBGE), com testes próprios. O Worker importa a busca dela |
 | `scripts/` | `build.mjs` (gera `worker/index.js` e `dist/`), `serve.mjs` (prévia local) e `local-db.mjs` (adaptador SQLite local) |
 | `db/schema.ts` + `drizzle/` | Schema Drizzle/SQLite (tabela `crm_workspaces`) |
-| `tests/` | Testes com `node --test` (ver limitações abaixo) |
+| `tests/` | Testes com `node --test` |
 | `docs/` | Revisão funcional/visual, ferramentas de design, correção da busca e capturas de tela da demonstração (`docs/screenshots/`) |
 
 ---
