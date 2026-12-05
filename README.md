@@ -1,6 +1,7 @@
 <div align="center">
 
-<img src="assets/logo-horizontal.svg" width="240" alt="Clicau">
+<a href="assets/logo-branco.svg#gh-dark-mode-only"><img src="assets/logo-branco.svg" width="420" alt="Clicau"></a>
+<a href="assets/logo-horizontal.svg#gh-light-mode-only"><img src="assets/logo-horizontal.svg" width="420" alt="Clicau"></a>
 
 # Clicau CRM
 

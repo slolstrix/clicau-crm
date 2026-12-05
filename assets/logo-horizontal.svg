@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" role="img" aria-label="Clicau">
-  <rect width="240" height="64" rx="12" fill="#2849f0"/>
-  <g transform="translate(10,8) scale(0.78)">
-    <path d="M38.6 43 A14 14 0 1 0 38.6 21" fill="none" stroke="#ffffff" stroke-width="8.5" stroke-linecap="round"/>
-    <polygon points="57,37 41,45 47,48 45,56" fill="#dfff8a"/>
-  </g>
-  <text x="58" y="42" font-family="'DM Sans', Arial, sans-serif" font-size="30" font-weight="700" fill="#ffffff">clicau<tspan fill="#dfff8a">.</tspan></text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="380" viewBox="0 0 1300 380"><g transform="translate(55,9) scale(1.25)"><path d="M183 92C163 70 138 60 108 60C55 60 22 96 22 145S55 230 108 230C140 230 165 218 184 195L158 169C145 184 130 192 110 192C81 192 62 173 62 145S81 98 110 98C129 98 145 105 158 119Z" fill="#2849ef"/><path d="M153 127L230 159L198 171L186 204Z" fill="#161b24"/></g><text x="390" y="245" font-family="Arial, sans-serif" font-size="226" font-weight="700" letter-spacing="-16" fill="#161b24">clicau<tspan fill="#2849ef">.</tspan></text><text x="399" y="310" font-family="Arial, sans-serif" font-size="29" letter-spacing="1.4" fill="#161b24">UM CLIQUE. OUTRA PRESENÇA.</text></svg>
