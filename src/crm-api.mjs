@@ -1,6 +1,7 @@
 import {normalizeState} from './crm-core.js';
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Vary':'Cookie'}});
 export async function crmApi(request,env={}){
+ if(new URL(request.url).searchParams.get('carteira')==='nova')return reply({error:'Este endereço de carteira não está disponível.'},410);
  const userId=request.headers.get('oai-authenticated-user-id');
  if(!env.DB)return request.method==='GET'?reply({mode:'local',authenticated:!!userId,cloudAvailable:false}):reply({error:'Armazenamento de conta indisponível; mantenha a cópia local.'},503);
  if(!userId)return reply({mode:'signin',authenticated:false,cloudAvailable:true},401);
@@ -18,6 +19,7 @@ export async function crmApi(request,env={}){
  if(!Number.isSafeInteger(data.revision)||data.revision<0||data.state?.version!==2||!Array.isArray(data.state.leads))return reply({error:'Confira o formato e a revisão do CRM.'},400);
  const limits={leads:5000,tasks:15000,projects:5000,proposals:5000,receivables:15000,payments:30000,activities:25000};
  for(const [key,limit] of Object.entries(limits))if(!Array.isArray(data.state[key])||data.state[key].length>limit)return reply({error:'Dados incompletos ou acima do limite; a gravação foi interrompida para preservar seus registros.'},400);
+ if(data.state.discarded!==undefined&&(!Array.isArray(data.state.discarded)||data.state.discarded.length>5000))return reply({error:'Descartados acima do limite; a gravação foi interrompida para preservar seus registros.'},400);
  if(data.state.campaigns!==undefined&&(!Array.isArray(data.state.campaigns)||data.state.campaigns.length>200||data.state.campaigns.some(c=>!c||!Array.isArray(c.recipients)||c.recipients.length>160)))return reply({error:'Campanhas incompletas ou acima do limite.'},400);
  const s=normalizeState(data.state);s.updatedAt=new Date().toISOString();
  const serialized=JSON.stringify(s);let result;

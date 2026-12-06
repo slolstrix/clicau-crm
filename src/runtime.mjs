@@ -1,6 +1,7 @@
 import {whatsappApi} from './whatsapp-api.mjs';
 import {readPlaces} from './overture.mjs';
 import {crmApi} from './crm-api.mjs';
+import {asaasApi} from './asaas-api.mjs';
 const memory = new Map(), sourceHealth = new Map();
 const FRESH_MS = 3600000, RETAIN_MS = 7*86400000;
 for(const research of SAVED_RESEARCH){memory.set('search:'+research.city.id+':'+(research.nicheId||'beleza'),{time:Date.parse(research.queriedAt),data:research})}
@@ -38,7 +39,7 @@ function insideRing(p,ring){let yes=false;for(let i=0,j=ring.length-1;i<ring.len
 function inGeometry(p,g){const polygons=g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[];return polygons.some(poly=>insideRing(p,poly[0])&&!poly.slice(1).some(r=>insideRing(p,r)))}
 function cleanUrl(value){if(!value)return '';try{let s=String(value).split(';')[0].trim();if(!/^https?:\/\//i.test(s))s='https://'+s;const u=new URL(s);return ['http:','https:'].includes(u.protocol)?u.href:''}catch{return ''}}
 function websiteKind(url){if(!url)return 'missing';try{const h=new URL(url).hostname.replace(/^www\./,'');return /(^|\.)(instagram\.com|facebook\.com|wa\.me|linktr\.ee|tiktok\.com|whatsapp\.com)$/.test(h)?'social':'website'}catch{return 'missing'}}
-async function upstream(url,options={}){const isIBGE=new URL(url).hostname==='servicodados.ibge.gov.br';const headers=isIBGE?{'Accept':'application/json'}:{'User-Agent':'ClicauStudio/1.1 (single-user business research; wa.me/5519900000000)'};const r=await fetch(url,{...options,headers:{...headers,...options.headers},signal:AbortSignal.timeout(isIBGE?15000:30000)});if(!r.ok){console.error('Fonte indisponível:',new URL(url).hostname,r.status);const e=new Error(r.status===429?'A fonte está limitando consultas. Aguarde alguns minutos ou confira no Maps.':'A consulta automática está indisponível agora. Você pode continuar a pesquisa no Google Maps.');e.status=503;e.upstreamStatus=r.status;e.transient=[500,502,503,504].includes(r.status);throw e}return r.json()}
+async function upstream(url,options={}){const isIBGE=new URL(url).hostname==='servicodados.ibge.gov.br';const headers=isIBGE?{'Accept':'application/json'}:{'User-Agent':'ClicauStudio/1.1 (single-user business research; open-source CRM)','Accept':'application/json'};const r=await fetch(url,{...options,headers:{...headers,...options.headers},signal:AbortSignal.timeout(isIBGE?15000:30000)});const fail=(status,transient)=>{const e=new Error(status===429?'A fonte está limitando consultas. Aguarde alguns minutos ou confira no Maps.':'A consulta automática está indisponível agora. Você pode continuar a pesquisa no Google Maps.');e.status=503;e.upstreamStatus=status;e.transient=transient;return e};if(!r.ok){console.error('Fonte indisponível:',new URL(url).hostname,r.status);await r.body?.cancel();throw fail(r.status,[500,502,503,504].includes(r.status))}const type=r.headers.get('content-type')||'';if(!/json/i.test(type)){console.error('Fonte devolveu formato inesperado:',new URL(url).hostname,r.status,type);await r.body?.cancel();throw fail(r.status,true)}try{return await r.json()}catch{console.error('Fonte devolveu JSON inválido:',new URL(url).hostname);throw fail(r.status,true)}}
 // Both operators explicitly allow use in any project. Do not depend on the
 // overloaded FOSSGIS endpoint for this commercial app (see docs/SEARCH_FIX.md).
 async function querySource(query,env){
@@ -108,15 +109,16 @@ async function search(request,env={}){
  }catch(e){if(cached)return json({...cached.data,cached:true,offline:true,warning:'A fonte não respondeu agora. Exibindo a pesquisa real anterior, com a data original.'});return json({error:e.name==='TimeoutError'?'A fonte demorou além do limite. Isso não significa que não existam empresas. Confira no Google Maps.':e.message||'Não foi possível concluir a consulta. Confira no Google Maps.',canUseMaps:true},e.status||503)}finally{busy=false;nextSearch=Date.now()+5000}
 }
 export async function route(request,env={},ctx={}){
- const path=new URL(request.url).pathname;
+ const url=new URL(request.url),path=url.pathname;
  if(path==='/api/whatsapp'||path.startsWith('/api/whatsapp/'))return whatsappApi(request);
+ if(path.startsWith('/api/asaas/'))return asaasApi(request,env);
  if(path==='/api/health')return json({app:'clicau',version:'2.0.0'});
  if(path==='/api/crm'){try{return await crmApi(request,env)}catch{return Response.json({error:'O armazenamento está indisponível. Sua cópia local foi preservada.'},{status:503,headers:{'Cache-Control':'private, no-store'}})}}
  if(path==='/api/search'){if(request.method!=='GET')return json({error:'Método não permitido'},405);return search(request,env)}
- if(path==='/api/catalog')return json({niches:NICHES,cities:CITIES});
+ if(path==='/api/catalog')return new Response(JSON.stringify({niches:NICHES,cities:CITIES}),{headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'public, max-age=86400, stale-while-revalidate=604800','X-Content-Type-Options':'nosniff'}});
  const aliases={'/':'/index.html','/studio':'/studio.html','/studio/':'/studio.html','/kit':'/kit.html','/demo/auto':'/auto.html','/demo/clima':'/clima.html','/demo/forno':'/forno.html'};
  const entry=ASSETS[aliases[path]||path];if(!entry)return new Response('Página não encontrada',{status:404});
- const headers={'Content-Type':entry.type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Cache-Control':path.startsWith('/api')?'no-store':'public, max-age=60'};
+ const headers={'Content-Type':entry.type,'X-Content-Type-Options':'nosniff','Referrer-Policy':'strict-origin-when-cross-origin','Cache-Control':entry.type.startsWith('text/html')?'no-cache':url.searchParams.has('v')?'public, max-age=31536000, immutable':'public, max-age=3600, stale-while-revalidate=86400'};
  if(/studio|kit/.test(path))headers['X-Robots-Tag']='noindex, nofollow';
  let body=entry.base64?Uint8Array.from(atob(entry.body),c=>c.charCodeAt(0)):entry.body;
  return new Response(body,{headers});

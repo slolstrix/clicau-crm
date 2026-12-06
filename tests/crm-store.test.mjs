@@ -15,3 +15,18 @@ test('rascunho local não é enviado silenciosamente para uma conta recém-conec
  globalThis.location={search:''};globalThis.localStorage={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)};globalThis.fetch=async(path,options)=>{if(options?.method==='PUT')writes++;return Response.json({mode:'cloud',authenticated:true,cloudAvailable:true,userId:'nova-conta',revision:0,state:null})};
  try{const store=new CRMStore();await store.init();assert.equal(store.state.leads.length,0);assert.equal(store.legacy().local.leads[0].name,'Rascunho local');assert.equal(writes,0)}finally{Object.assign(globalThis,previous)}
 });
+
+test('demonstração usa dados fictícios isolados sem chamar a conta',async()=>{
+ const previous={fetch:globalThis.fetch,location:globalThis.location,localStorage:globalThis.localStorage};
+ const memory=new Map();let calls=0;
+ globalThis.location={search:'?demo=1'};globalThis.localStorage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
+ globalThis.fetch=async()=>{calls++;throw Error('demo não deve chamar rede')};
+ try{const store=new CRMStore();await store.init();assert.equal(store.demo,true);assert.equal(store.mode,'demo');assert.equal(store.key,'clicau-crm-v2:demo');assert.equal(store.state.leads.length,5);assert.ok(store.state.leads.every(l=>l.name.includes('[DEMO]')));store.save();assert.ok(memory.has('clicau-crm-v2:demo'));assert.equal(calls,0)}finally{Object.assign(globalThis,previous)}
+});
+
+test('armazenamento do navegador bloqueado não impede leitura da conta',async()=>{
+ const previous={fetch:globalThis.fetch,location:globalThis.location,localStorage:globalThis.localStorage};
+ globalThis.location={search:''};globalThis.localStorage={getItem:()=>{throw Error('blocked')},setItem:()=>{throw Error('blocked')}};
+ globalThis.fetch=async()=>Response.json({mode:'cloud',authenticated:true,cloudAvailable:true,userId:'owner',revision:0,state:null});
+ try{const store=new CRMStore();await store.init();assert.equal(store.mode,'cloud');assert.equal(store.state.leads.length,0);assert.equal(store.legacy().old.leads.length,0)}finally{Object.assign(globalThis,previous)}
+});

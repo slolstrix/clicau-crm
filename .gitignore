@@ -26,3 +26,4 @@ data/*
 !data/cities.json
 !data/campinas-geometry.json
 !data/bbox-search-test.json
+!data/overture-files.json

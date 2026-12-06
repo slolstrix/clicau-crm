@@ -3,7 +3,7 @@
     {
       "shortcut": "oi",
       "when": "Primeiro contato",
-      "text": "Oi! Aqui é o Cauã, da Clicau. Vi que [empresa] está em [cidade] e queria apresentar nosso trabalho com [servico]. Posso mandar um exemplo?",
+      "text": "Oi! Aqui é da Clicau. Vi que [empresa] está em [cidade] e queria apresentar nosso trabalho com [servico]. Posso mandar um exemplo?",
       "next": "Aguardar resposta e, se houver interesse, enviar uma demonstração."
     },
     {

@@ -103,7 +103,7 @@ for (const [name, body] of Object.entries(docs)) await writeFile('assets/' + nam
 // Respostas rápidas do funil (modelos genéricos; variáveis: [empresa], [cidade], [servico])
 const funil = {
   messages: [
-    {shortcut: 'oi', when: 'Primeiro contato', text: 'Oi! Aqui é o Cauã, da Clicau. Vi que [empresa] está em [cidade] e queria apresentar nosso trabalho com [servico]. Posso mandar um exemplo?', next: 'Aguardar resposta e, se houver interesse, enviar uma demonstração.'},
+    {shortcut: 'oi', when: 'Primeiro contato', text: 'Oi! Aqui é da Clicau. Vi que [empresa] está em [cidade] e queria apresentar nosso trabalho com [servico]. Posso mandar um exemplo?', next: 'Aguardar resposta e, se houver interesse, enviar uma demonstração.'},
     {shortcut: 'exemplo', when: 'Enviar demonstração', text: 'Segue um exemplo de [servico] que fizemos: uma página simples, com contato fácil e fotos do negócio. Quer ver como ficaria para [empresa]?', next: 'Registrar se a pessoa abriu o exemplo e qual seção chamou atenção.'},
     {shortcut: 'duvida', when: 'Responder dúvida sobre preço', text: 'O valor depende do escopo: número de seções, fotos e prazo. Para [empresa], consigo montar uma proposta fechada depois de entender o que precisa. Pode me contar em poucas linhas?', next: 'Montar a proposta com escopo, valor e prazo e registrar a decisão.'},
     {shortcut: 'prazo', when: 'Responder dúvida sobre prazo', text: 'Depois do aceite, o prazo é combinado na proposta e registrado no projeto. Para [servico] em [cidade], o prazo típico é informado antes do fechamento.', next: 'Criar o projeto com o prazo combinado e a próxima ação.'},
