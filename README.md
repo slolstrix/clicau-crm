@@ -44,23 +44,29 @@ para quem não é da área de tecnologia.
 | 📇 **Contatos e funil** | Cada empresa vira um contato com etapa, necessidade, valor esperado e próxima ação |
 | ✅ **Tarefas e agenda** | Nada se perde: próximas ações e compromissos em um só lugar |
 | 📁 **Projetos e propostas** | Acompanha o trabalho do primeiro contato à entrega |
-| 💰 **Contas a receber** | Sabe o que já entrou e o que ainda falta receber |
+| 💰 **Contas a receber** | Sabe o que já entrou e o que ainda falta receber; cobrança Pix opcional pelo Asaas, com chave guardada só no computador |
 | ✉️ **Campanhas em rascunho** | Prepara mensagens para revisar e enviar quando quiser — sem envio automático |
-| 🌐 **PT / EN** | Interface em português e inglês (seletor em Ajustes) |
+| 🎬 **Demonstração isolada** | Dados fictícios separados da conta, sem abrir WhatsApp nem cobrar no Asaas |
 
 ---
 
 ## 🖼️ Veja como fica
 
-![Contatos e funil — demonstração com dados fictícios](docs/screenshots/studio-funil.png)
+![Início do Clicau CRM — demonstração com dados fictícios](docs/screenshots/studio-inicio.png)
 
-*O funil do Studio, com dados fictícios de demonstração.*
+*Início com próxima ação e funil, usando apenas dados fictícios.*
 
-![Buscar empresas — salões e barbearias em Campinas/SP, dados do Overture Maps](docs/screenshots/studio-busca-resultados.png)
+![Contatos do Clicau CRM — demonstração com dados fictícios](docs/screenshots/studio-funil.png)
 
-*A busca acima é real: **160 salões e barbearias em Campinas/SP**, do Overture
-Maps (edição 2026-11-18.0), com **144 sem site cadastrado** — 144 possíveis
-clientes de landing page.*
+*Contatos e etapas do funil na demonstração isolada.*
+
+![Financeiro do Clicau CRM — demonstração com dados fictícios](docs/screenshots/studio-financeiro.png)
+
+*Financeiro com contas e recebidos fictícios; Asaas não conectado na demo.*
+
+![Buscar empresas no Clicau CRM](docs/screenshots/studio-busca.png)
+
+*Busca por nicho e cidade em dados abertos, antes de consultar a fonte.*
 
 ---
 
@@ -92,7 +98,7 @@ Pré-requisitos: **Node.js 24+**.
 git clone https://github.com/slolstrix/clicau-crm.git
 cd clicau-crm
 npm ci
-npm run data     # baixa o catálogo de municípios do IBGE (5.570 cidades)
+npm run data     # baixa o catálogo de municípios do IBGE (5.571 cidades)
 npm run build
 npm test
 npm start
@@ -112,7 +118,7 @@ sem o catálogo, a busca por cidade fica vazia até o dataset ser regenerado.
 | `npm ci` | Instala as dependências |
 | `npm run data` | Baixa/regenera os dados públicos (municípios IBGE) |
 | `npm run build` | Gera o Worker e o `dist/` |
-| `npm test` | Roda os 43 testes (`node --test`) |
+| `npm test` | Roda os 56 testes (`node --test`) |
 | `npm start` | Sobe a prévia local na porta 5199 |
 | `npm run overture` | Regenera o manifesto do Overture Maps |
 
@@ -126,8 +132,9 @@ fictícios** (empresas, pessoas e valores marcados como `[DEMO]` em
 de cliente está incluído neste repositório.**
 
 A demo cobre **5 nichos em 5 cidades** e inclui um **tour guiado de 3 passos**
-na primeira abertura. O Studio tem seletor de idioma (PT/EN) em Ajustes — os
-textos da interface estão em `src/i18n.js`.
+na primeira abertura. Na demonstração, WhatsApp, importação de dados reais e
+cobrança no Asaas ficam desativados. O dicionário PT/EN e o tour traduzido
+continuam em `src/i18n.js`; a interface atual do Studio está em pt-BR.
 
 ---
 
@@ -150,7 +157,7 @@ aprovado e autorização expressa — nada disso existe nesta versão.
   (`+55 19 90000-0000` / `wa.me/5519900000000`). Substitua pelo seu número
   público ao implantar, ou deixe em branco.
 - A busca por empresas usa fontes públicas (Overture Maps Places e IBGE).
-  O catálogo de municípios (`data/cities.json`, 5.570 municípios do IBGE)
+  O catálogo de municípios (`data/cities.json`, 5.571 municípios do IBGE)
   e a geometria de Campinas estão incluídos e são regeneráveis com
   `npm run data` — ver `DATA_SOURCES.md`. O manifesto do Overture
   (`packages/overture-br/data/overture-files.json`) está fixado na edição
@@ -174,7 +181,7 @@ aprovado e autorização expressa — nada disso existe nesta versão.
 
 ## ✅ Testes
 
-`npm test` roda todos os testes com `node --test` (**43 testes: 35 do CRM e 8
+`npm test` roda todos os testes com `node --test` (**56 testes: 48 do CRM e 8
 do pacote `overture-br`**). A suíte inclui o bloqueio da API de WhatsApp
 (HTTP 423, sem chamadas de rede), os cálculos do CRM, as campanhas em
 rascunho e a busca por cidade com dados públicos (`tests/search.test.mjs`,
@@ -185,7 +192,9 @@ datasets públicos antes de rodar os testes em uma cópia nova: `npm run data`.
 
 ## 📈 Status
 
-**v1.0.0**, publicada em 2026-12-04. Projeto novo, com **1 estrela** e **0
+**v1.1.0**, atualizada em 2026-12-06 com a interface atual, busca filtrada por
+celular, descarte lembrado, ficha de contato renovada, Financeiro com Asaas
+opcional e demonstração isolada. Projeto novo, com **1 estrela** e **0
 contribuidores externos** até aqui — procurando as primeiras pessoas para
 testar e contribuir. As **5 primeiras *good-first-issues* já foram fechadas**,
 incluindo a aplicação da marca real da Clicau. Issues e PRs são bem-vindos.
@@ -203,4 +212,4 @@ uma vulnerabilidade.
 
 ## 📄 Licença
 
-MIT — ver [`LICENSE`](LICENSE). Copyright (c) 2026 Cauã / slolstrix.
+MIT — ver [`LICENSE`](LICENSE). Copyright (c) 2026 slolstrix.
