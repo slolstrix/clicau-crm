@@ -1,3 +1,4 @@
+import {authenticatedUser} from './access-auth.mjs';
 // Integração Asaas executada somente no servidor. A chave nunca é devolvida
 // ao navegador, registrada em log ou gravada no estado do CRM.
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -12,8 +13,8 @@ export function asaasEnvironment(env={}){
  return clean(env.ASAAS_ENV,30).toLowerCase()==='sandbox'?'sandbox':'production';
 }
 function baseUrl(env){return asaasEnvironment(env)==='sandbox'?'https://api-sandbox.asaas.com/v3':'https://api.asaas.com/v3'}
-function authorized(request,env){
- return env.CRM_LOCAL_PREVIEW==='1'||Boolean(request.headers.get('oai-authenticated-user-id'));
+async function authorized(request,env){
+ return Boolean(await authenticatedUser(request,env));
 }
 async function upstream(env,fetchImpl,path,options={}){
  let response;
@@ -32,7 +33,7 @@ async function upstream(env,fetchImpl,path,options={}){
  if(!response.ok){
   const detail=clean(data?.errors?.[0]?.description||data?.message||'',300);
   let message='O Asaas recusou a solicitação. Confira os dados e tente novamente.';
-  if(response.status===401||response.status===403)message='A chave do Asaas não foi aceita. Gere uma nova chave e salve em Ajustes.';
+  if(response.status===401||response.status===403)message='A chave do Asaas não foi aceita. Gere uma nova chave.';
   else if(/cpf|cnpj/i.test(detail))message='O Asaas pediu CPF/CNPJ do cliente. Preencha no contato e tente novamente.';
   else if(detail)message=detail;
   const error=new Error(message);error.status=response.status===401||response.status===403?401:502;throw error;
@@ -115,7 +116,7 @@ async function readCharge(url,env,fetchImpl){
 
 export async function asaasApi(request,env={},fetchImpl=fetch){
  const url=new URL(request.url),path=url.pathname;
- if(!authorized(request,env))return json({error:'Acesse o CRM local para usar o Asaas.'},401);
+ if(!(await authorized(request,env)))return json({error:'Acesse o CRM para usar o Asaas.'},401);
  const connected=Boolean(clean(env.ASAAS_API_KEY,500));
  if(path==='/api/asaas/status'&&request.method==='GET'){
   return json({connected,environment:connected?asaasEnvironment(env):null});
@@ -125,7 +126,7 @@ export async function asaasApi(request,env={},fetchImpl=fetch){
   // webhooks. A conferência atual é feita pela API ao abrir o Financeiro.
   return json({error:'Webhook ainda não ativo no CRM local.'},501);
  }
- if(!connected)return json({error:'Asaas não conectado. Salve a chave em Ajustes.',code:'ASAAS_NOT_CONNECTED'},409);
+ if(!connected)return json({error:'Asaas não conectado.',code:'ASAAS_NOT_CONNECTED'},409);
  try{
   if(path==='/api/asaas/charge'&&request.method==='POST')return await createCharge(request,env,fetchImpl);
   if(path==='/api/asaas/charge'&&request.method==='GET')return await readCharge(url,env,fetchImpl);

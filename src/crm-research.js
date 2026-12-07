@@ -1,6 +1,6 @@
-import {icon} from './crm-icons.js?v=20261206-contato';
-import {esc,norm,safeUrl,normalizeLead,findDuplicate,activity,phoneNumber,formatPhone,isMobile,isDiscarded,discardLead,undoDiscard} from './crm-core.js?v=20261206-contato';
-import {prepareCampaign,DEFAULT_APPROACH} from './crm-outreach.js?v=20261206-contato';
+import {icon} from './crm-icons.js?v=20261206-hotfix3';
+import {esc,norm,safeUrl,normalizeLead,findDuplicate,activity,phoneNumber,formatPhone,isMobile,isDiscarded,discardLead,undoDiscard} from './crm-core.js?v=20261206-hotfix3';
+import {prepareCampaign,DEFAULT_APPROACH} from './crm-outreach.js?v=20261206-hotfix3';
 export async function initResearch({getState,onSave,toast}){
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const load=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};

@@ -4,8 +4,8 @@ import {asaasApi,asaasEnvironment} from '../src/asaas-api.mjs';
 import {normalizeState} from '../src/crm-core.js';
 
 const env={CRM_LOCAL_PREVIEW:'1',ASAAS_API_KEY:'$aact_hmlg_chave-de-teste-sem-valor-real'};
-const request=(path,method='GET',body)=>new Request('http://127.0.0.1'+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
-const response=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json'}});
+const request=(path,method='GET',body)=>new Request('http://127.0.0.1'+path,{method,headers:{'Content-Type':'application/json','oai-authenticated-user-id':'local-preview'},body:body?JSON.stringify(body):undefined});
+const response=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','oai-authenticated-user-id':'local-preview'}});
 
 test('status não expõe a chave e reconhece sandbox pelo prefixo',async()=>{
  assert.equal(asaasEnvironment(env),'sandbox');

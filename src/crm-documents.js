@@ -1,4 +1,4 @@
-import {esc,money,today,dateBR} from './crm-core.js?v=20261206-contato';
+import {esc,money,today,dateBR} from './crm-core.js?v=20261206-hotfix3';
 export const DEFAULT_SCOPE='Landing page de uma página, com as seções combinadas na proposta; adaptação para celular e computador; botão de WhatsApp; título e descrição da página; revisão dos contatos e entrega dos arquivos próprios. Sem loja virtual, banco de dados, login ou checkout.';
 export const DEFAULT_HOSTING='Domínio registrado e pago diretamente pelo cliente, em seu nome. Hospedagem em plano gratuito, quando adequado, sujeita aos limites e condições do provedor. Custos adicionais somente após aceite prévio. E-mail profissional e serviços pagos de terceiros não incluídos.';
 export function documentHTML(d,contract=false){

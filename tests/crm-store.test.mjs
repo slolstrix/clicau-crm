@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {CRMStore} from '../src/crm-store.js';import {emptyState,normalizeLead} from '../src/crm-core.js';import {crmApi} from '../src/crm-api.mjs';import {localDB} from '../scripts/local-db.mjs';
 test('persistência da conta separa usuários e preserva a cópia perdedora de um conflito',async()=>{
  const previous={fetch:globalThis.fetch,location:globalThis.location,localStorage:globalThis.localStorage};const memory=new Map();const DB=localDB();let currentUser='A';
- globalThis.location={search:''};globalThis.localStorage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)};globalThis.fetch=(path,options={})=>crmApi(new Request('https://crm.test'+path,{...options,headers:{...options.headers,'oai-authenticated-user-id':currentUser}}),{DB});
+ globalThis.location={search:''};globalThis.localStorage={getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)};globalThis.fetch=(path,options={})=>crmApi(new Request('https://crm.test'+path,{...options,headers:{...options.headers,'oai-authenticated-user-id':currentUser}}),{DB,CRM_LOCAL_PREVIEW:'1'});
  try{
   const first=new CRMStore();await first.init();first.state.leads.push(normalizeLead({id:'A:1',name:'Cliente da conta A'}));first.save();clearTimeout(first.timer);await first.flush();assert.equal(first.pending,false);
   const second=new CRMStore();await second.init();assert.equal(second.state.leads.length,1);

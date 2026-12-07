@@ -14,7 +14,7 @@ export const dateBR=v=>validDate(v)?v.split('-').reverse().join('/'):'Sem data';
 export const money=c=>c===null||c===undefined?'A combinar':(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 export function cents(v){if(v===null||v===undefined||String(v).trim()==='')return null;let s=String(v).trim().replace(/^R\$\s*/,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(s))throw Error('Informe um valor válido, como 500,00.');const n=Math.round(Number(s)*100);if(!Number.isSafeInteger(n)||n>1e11)throw Error('Valor fora do limite.');return n}
 export const uid=(prefix='item')=>prefix+':'+crypto.randomUUID();
-export function emptyState(){return {version:2,leads:[],tasks:[],projects:[],proposals:[],receivables:[],payments:[],activities:[],campaigns:[],discarded:[],settings:{provider:'',providerDoc:'',providerAddress:'',providerContact:'',deposit:100,outreachTemplate:''},updatedAt:new Date().toISOString()}}
+export function emptyState(){return {version:2,leads:[],tasks:[],projects:[],proposals:[],receivables:[],payments:[],activities:[],campaigns:[],discarded:[],approaches:[],settings:{provider:'',providerDoc:'',providerAddress:'',providerContact:'',deposit:100,outreachTemplate:'',approachDailyLimit:null},updatedAt:new Date().toISOString()}}
 const str=(v,max=4000)=>typeof v==='string'?v.slice(0,max):typeof v==='number'?String(v):'';
 const pick=(raw,keys)=>Object.fromEntries(keys.map(k=>[k,str(raw?.[k])]));
 const enumVal=(v,list,fallback)=>list.includes(v)?v:fallback;
@@ -53,12 +53,50 @@ export function normalizeState(raw={}){
  s.activities=unique(array(raw.activities,25000).map(r=>pick(r,['id','leadId','type','text','createdAt'])).filter(r=>r.text));
  s.campaigns=unique(array(raw.campaigns,200).map(r=>({...pick(r,['id','name','city','uf','niche','nicheId','template','createdAt']),status:'draft',archived:r.archived===true,recipients:unique(array(r.recipients,160).map(x=>({...pick(x,['id','leadId','name','phone','message'])}))).filter(x=>x.leadId&&x.message)})));
  s.discarded=normalizeDiscarded(raw.discarded);
+ s.approaches=normalizeApproaches(raw.approaches);
  s.settings={...s.settings,...pick(raw.settings,['provider','providerDoc','providerAddress','providerContact'])};s.settings.deposit=100;
  s.settings.outreachTemplate=str(raw.settings?.outreachTemplate,2000);
+ s.settings.approachDailyLimit=normalizeApproachLimit(raw.settings?.approachDailyLimit);
  s.updatedAt=str(raw.updatedAt)||s.updatedAt;
  // Preserve old dates as one actionable task without duplicating on reload.
  for(const l of s.leads)if(validDate(l.nextDate)&&!s.tasks.some(t=>t.id==='legacy-next:'+l.id))s.tasks.push({id:'legacy-next:'+l.id,leadId:l.id,title:l.nextAction||'Retomar e conferir a ficha',dueDate:l.nextDate,priority:l.priority,done:false,createdAt:l.createdAt||s.updatedAt});
  return s;
+}
+function normalizeApproachLimit(v){const n=typeof v==='string'&&v.trim()!==''?Number(v):v;return Number.isSafeInteger(n)&&n>=1&&n<=50?n:null}
+function normalizeApproaches(raw){
+ const seenLead=new Set(),out=[];
+ for(const r of array(raw,25000)){
+  const e=pick(r,['id','leadId','date','createdAt']);e.id=e.id.slice(0,200);e.leadId=e.leadId.slice(0,200);
+  if(!e.id||!e.leadId||!validDate(e.date)||seenLead.has(e.leadId))continue;
+  seenLead.add(e.leadId);out.push(e);
+ }
+ return out.sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+}
+export function approachForLead(state,leadId){return (state?.approaches||[]).find(a=>a.leadId===leadId)||null}
+export function approachesOn(state,day=today()){return (state?.approaches||[]).filter(a=>a.date===day)}
+export function approachLimit(state,day=today()){
+ const manual=normalizeApproachLimit(state?.settings?.approachDailyLimit);if(manual)return manual;
+ const first=(state?.approaches||[]).map(a=>a.date).filter(validDate).sort()[0];if(!first||day<first)return 8;
+ const elapsed=Math.round((Date.parse(day+'T12:00:00Z')-Date.parse(first+'T12:00:00Z'))/86400000);
+ if(elapsed<=1)return 8;if(elapsed<=6)return 12;return 20;
+}
+export function approachHistory(state,days=7,day=today()){
+ const out=[];const base=new Date(day+'T12:00:00Z');
+ for(let i=days-1;i>=0;i--){const d=new Date(base);d.setUTCDate(d.getUTCDate()-i);const date=d.toISOString().slice(0,10);out.push({date,count:approachesOn(state,date).length,limit:approachLimit(state,date)})}
+ return out;
+}
+export function recordApproach(state,leadId,now=new Date()){
+ if(!state||!leadId)return null;
+ if(!Array.isArray(state.approaches))state.approaches=[];
+ const existing=approachForLead(state,leadId);if(existing)return {approach:existing,created:false,count:approachesOn(state,today(now)).length,limit:approachLimit(state,today(now))};
+ const approach={id:uid('approach'),leadId,date:today(now),createdAt:now.toISOString()};state.approaches.push(approach);
+ const lead=(state.leads||[]).find(l=>l.id===leadId);if(lead&&['pesquisar','autorizado'].includes(lead.stage)&&lead.consent!=='no'){lead.stage='conversa';lead.updatedAt=now.toISOString()}
+ activity(state,leadId,'Abordagem registrada.','abordagem');
+ return {approach,created:true,count:approachesOn(state,approach.date).length,limit:approachLimit(state,approach.date)};
+}
+export function undoApproach(state,approachId){
+ if(!state||!approachId)return false;const before=(state.approaches||[]).length;
+ state.approaches=(state.approaches||[]).filter(a=>a.id!==approachId);return state.approaches.length<before;
 }
 export function fromLegacy(leads,proposal){const s=normalizeState({leads});if(proposal?.client){const p={...proposal,id:'legacy-proposal',number:'LEGADO',status:'rascunho',priceCents:null};try{p.priceCents=cents(proposal.price)}catch{}s.proposals=normalizeState({proposals:[p]}).proposals}return s}
 export function findDuplicate(leads,candidate,ignoreId=''){
@@ -147,6 +185,8 @@ export function mergeBackup(current,incoming){
  remap('proposals',proposalMap);remap('projects',projectMap,{proposalId:proposalMap});remap('tasks');remap('receivables',receivableMap,{projectId:projectMap});remap('payments',null,{receivableId:receivableMap});remap('activities');
  for(const campaign of other.campaigns)if(!out.campaigns.some(c=>c.id===campaign.id))out.campaigns.push({...campaign,recipients:campaign.recipients.map(r=>({...r,leadId:leadMap.get(r.leadId)||r.leadId}))});
  out.discarded=normalizeDiscarded([...(out.discarded||[]),...(other.discarded||[])]);
+ for(const a of other.approaches||[]){const leadId=leadMap.get(a.leadId)||a.leadId;if(!out.approaches.some(x=>x.id===a.id||x.leadId===leadId))out.approaches.push({...a,leadId})}
+ if(out.settings.approachDailyLimit==null&&other.settings.approachDailyLimit!=null)out.settings.approachDailyLimit=other.settings.approachDailyLimit;
  for(const key of ['provider','providerDoc','providerAddress','providerContact'])if(!out.settings[key]?.trim()&&other.settings[key])out.settings[key]=other.settings[key];
  return {state:normalizeState(out),added,skipped};
 }

@@ -1,8 +1,8 @@
-import {icon} from './crm-icons.js?v=20261206-contato';
-import {STAGES,PROJECT_STAGES,CHECKLIST,esc,norm,safeUrl,phoneNumber,formatPhone,today,dateBR,validDate,money,cents,uid,normalizeLead,normalizeState,findDuplicate,canContact,activity,nextTask,received,remaining,recordPayment,metrics,csv,calendar,exportBackup,parseBackup,mergeBackup,renderMessage,missingVariables,semWhatsapp,deleteLead,ensureProposalReceivable} from './crm-core.js?v=20261206-contato';
-import {CRMStore} from './crm-store.js?v=20261206-contato';
-import {documentHTML,DEFAULT_SCOPE,DEFAULT_HOSTING} from './crm-documents.js?v=20261206-contato';
-import {tourSteps} from './i18n.js?v=20261206-contato';
+import {icon} from './crm-icons.js?v=20261206-hotfix3';
+import {STAGES,PROJECT_STAGES,CHECKLIST,esc,norm,safeUrl,phoneNumber,formatPhone,today,dateBR,validDate,money,cents,uid,normalizeLead,normalizeState,findDuplicate,canContact,activity,nextTask,received,remaining,recordPayment,metrics,csv,calendar,exportBackup,parseBackup,mergeBackup,renderMessage,missingVariables,semWhatsapp,deleteLead,ensureProposalReceivable,approachForLead,approachesOn,approachLimit,recordApproach,undoApproach} from './crm-core.js?v=20261206-hotfix3';
+import {CRMStore} from './crm-store.js?v=20261206-hotfix3';
+import {documentHTML,DEFAULT_SCOPE,DEFAULT_HOSTING} from './crm-documents.js?v=20261206-hotfix3';
+import {tourSteps} from './i18n.js?v=20261206-hotfix3';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const store=new CRMStore(renderStorage),state=()=>store.state;let research,campaigns,researchLoading,campaignsLoading,flow=[],flowLoading,leadNames=new Map(),messageLeadSignature='',messageValues={},selectedMessage='',currentTab='visao',listView=true,editorKind='',editorId='',editorContext='',ready=false,asaasConnected=null,asaasRefreshing=false,asaasLastRefresh=0,asaasDialogReceivable='';
 const titles={visao:'Início',funil:'Contatos',agenda:'Agenda',projetos:'Projetos',financeiro:'Financeiro',mensagens:'Mensagens',campanhas:'Campanhas',propostas:'Propostas',buscar:'Buscar',ajustes:'Ajustes'};
@@ -10,10 +10,20 @@ function toast(text,options={}){const box=$('#toast');box.innerHTML='';const spa
 const btn=(action,label,id='',cls='secondary')=>`<button type="button" class="${cls}" data-action="${action}" ${id?`data-id="${esc(id)}"`:''}${action==='wa-message'?'disabled':''}>${action==='wa-message'?'WhatsApp bloqueado':label}</button>`;
 const empty=(title,action='',label='')=>`<div class="compact-empty screen-empty"><span>${esc(title)}</span>${action?btn(action,label,'','secondary'):''}</div>`;
 const badge=(text,cls='')=>`<span class="badge ${cls}">${esc(text)}</span>`;
-const phoneLink=(phone,name='')=>{const n=phoneNumber(phone);return n?`<button type="button" class="phone-link" data-whatsapp="${esc(n)}" aria-label="Abrir WhatsApp${name?' de '+esc(name):''}">${esc(formatPhone(phone))}</button>`:esc(formatPhone(phone))};
-function openWhatsAppChoice(number){if(store.demo){toast('Demonstração isolada: WhatsApp não abre.');return}const n=phoneNumber(number);if(!n)return;$('#whatsapp-choice-number').textContent=formatPhone(n);$('#whatsapp-desktop').href='whatsapp://send?phone='+n;$('#whatsapp-web').href='https://web.whatsapp.com/send?phone='+n;const d=$('#whatsapp-choice');if(!d.open)d.showModal()}
+const phoneLink=(phone,name='',leadId='')=>{const n=phoneNumber(phone);return n?`<button type="button" class="phone-link" data-whatsapp="${esc(n)}" ${leadId?`data-lead-id="${esc(leadId)}"`:''} aria-label="Abrir WhatsApp${name?' de '+esc(name):''}">${esc(formatPhone(phone))}</button>`:esc(formatPhone(phone))};
+let whatsappChoiceLeadId='';
+function openWhatsAppChoice(number,leadId=''){if(store.demo){toast('Demonstração isolada: WhatsApp não abre.');return}const n=phoneNumber(number);if(!n)return;whatsappChoiceLeadId=leadId||'';$('#whatsapp-choice-number').textContent=formatPhone(n);$('#whatsapp-desktop').href='whatsapp://send?phone='+n;$('#whatsapp-web').href='https://web.whatsapp.com/send?phone='+n;renderWhatsAppApproach();const d=$('#whatsapp-choice');if(!d.open)d.showModal()}
+function renderWhatsAppApproach(){const box=$('#whatsapp-approach');if(!box)return;const lead=state().leads.find(l=>l.id===whatsappChoiceLeadId);if(!lead||lead.consent==='no'){box.hidden=true;box.innerHTML='';return}const done=approachForLead(state(),lead.id),count=approachesOn(state()).length,limit=approachLimit(state());box.hidden=false;box.innerHTML=done?'<span>Abordagem registrada em '+dateBR(done.date)+'</span>':'<span>Abordagens hoje: <b>'+count+'/'+limit+'</b></span>'+btn('mark-approach','Registrar abordagem',lead.id,'secondary whatsapp-approach-button')}
+async function markApproach(id){
+ const s=state(),lead=s.leads.find(l=>l.id===id);if(!lead)return;
+ if(approachForLead(s,id)){toast('Abordagem já registrada.');renderWhatsAppApproach();return}
+ const count=approachesOn(s).length,limit=approachLimit(s);
+ if(count>=limit&&!await ask('Limite de hoje atingido',count+'/'+limit+' abordagens. Registrar mesmo assim?','Registrar'))return;
+ const result=recordApproach(s,id);commit(result.count>=result.limit?'Limite de hoje atingido: '+result.count+'/'+result.limit+'.':result.count>=result.limit-1?'Perto do limite: '+result.count+'/'+result.limit+'.':'Abordagem registrada: '+result.count+'/'+result.limit+'.');
+ renderWhatsAppApproach();if($('#editor').open&&editorKind==='lead-view')openLead(id);
+}
 const leadName=id=>leadNames.get(id)||state().leads.find(l=>l.id===id)?.name||'Sem contato';
-const phoneCell=l=>!l.phone?'':semWhatsapp(l)?'<a class="phone-link" href="tel:+'+phoneNumber(l.phone)+'">'+esc(formatPhone(l.phone))+'</a>':phoneLink(l.phone,l.name);
+const phoneCell=l=>!l.phone?'':semWhatsapp(l)?'<a class="phone-link" href="tel:+'+phoneNumber(l.phone)+'">'+esc(formatPhone(l.phone))+'</a>':phoneLink(l.phone,l.name,l.id);
 const daysSince=iso=>{const t=Date.parse(iso||'');return Number.isNaN(t)?null:Math.floor((Date.now()-t)/86400000)};
 function paradoDias(s,l,lastActivity){if(['cliente','encerrado'].includes(l.stage))return 0;const last=lastActivity??s.activities.filter(a=>a.leadId===l.id).map(a=>a.createdAt).sort().at(-1)??l.createdAt;const d=daysSince(last);return d!=null&&d>=7?d:0}
 function leadWorkIndex(s){const next=new Map(),last=new Map();for(const t of s.tasks){if(t.done||!t.leadId)continue;const current=next.get(t.leadId);if(!current||t.dueDate<current.dueDate)next.set(t.leadId,t)}for(const a of s.activities){if(!a.leadId)continue;const current=last.get(a.leadId);if(!current||a.createdAt>current)last.set(a.leadId,a.createdAt)}return {next,last}}
@@ -54,6 +64,8 @@ function renderOverview(){
   +stat('financeiro',money(m.outstanding),'A receber',m.overdueAmount>0?money(m.overdueAmount)+' vencido':'')
   +'</section>';
  const start='<div class="button-row">'+btn('new-lead','Novo contato','','blue')+'<button type="button" class="home-ghost" data-tab="buscar">Buscar empresas</button></div>';
+ const approachCount=approachesOn(s,day).length,approachMax=approachLimit(s,day),lastApproach=[...approachesOn(s,day)].at(-1);
+ const approachPanel='<section class="approach-panel'+(approachCount>=approachMax?' is-limit':approachCount>=approachMax-1?' is-near':'')+'" aria-label="Abordagens de hoje"><div class="approach-main"><span>Abordagens hoje</span><strong>'+approachCount+'/'+approachMax+'</strong></div><div class="approach-progress" role="progressbar" aria-label="Abordagens de hoje" aria-valuemin="0" aria-valuemax="'+approachMax+'" aria-valuenow="'+Math.min(approachCount,approachMax)+'"><i style="width:'+Math.min(100,approachMax?approachCount/approachMax*100:0)+'%"></i></div>'+(lastApproach?btn('undo-approach','Desfazer última',lastApproach.id,'secondary approach-undo'):'')+'</section>';
  const funnelCounts=Object.fromEntries(Object.keys(STAGES).map(k=>[k,0]));
  leads.forEach(l=>{if(l.stage in funnelCounts)funnelCounts[l.stage]++});
  const funnelMax=Math.max(1,...Object.values(funnelCounts));
@@ -61,9 +73,9 @@ function renderOverview(){
   +Object.entries(STAGES).map(([key,label])=>{const n=funnelCounts[key];return '<button type="button" class="home-funnel-stage'+(n?'':' is-zero')+'" data-tab="funil" data-stage="'+key+'" style="--p:'+Math.round(n/funnelMax*100)+'%" aria-label="'+esc(label)+': '+n+(n===1?' contato':' contatos')+'"><strong>'+n+'</strong><span>'+esc(label)+'</span></button>'}).join('')
   +'</div></section>';
  if(!leads.length&&!due.length&&!projectsAll.length){
-  $('#overview').innerHTML='<section class="home-hero"><img src="/assets/simbolo.svg" alt=""><h2>Pronto para começar.</h2>'+start+'</section>'+funnel;return}
+  $('#overview').innerHTML='<section class="home-hero"><img src="/assets/simbolo.svg" alt=""><h2>Pronto para começar.</h2>'+start+'</section>'+approachPanel+funnel;return}
  const focus=due[0];
- $('#overview').innerHTML=summary
+ $('#overview').innerHTML=summary+approachPanel
   +(focus?'<section class="home-focus'+(focus.dueDate<day?' is-overdue':'')+'"><span class="badge blue-badge">'+(focus.dueDate<day?'Retorno atrasado':'Próxima ação')+'</span><h2>'+esc(focus.title)+'</h2><p>'+esc(leadName(focus.leadId))+' · '+dateBR(focus.dueDate)+'</p><div class="button-row">'+(focus.leadId?btn('edit-lead','Abrir',focus.leadId,'blue'):btn('edit-task','Abrir',focus.id,'blue'))+btn('toggle-task','Concluir',focus.id)+'</div></section>'
         :'<section class="home-hero home-hero--calm"><h2>Nada para hoje.</h2>'+start+'</section>')
   +funnel
@@ -131,7 +143,7 @@ async function chargeAsaas(id){if(store.demo){toast('Demonstração isolada: cob
  if(!r||remaining(s,r)<=0)return;
  if(!lead){toast('Vincule um cliente à conta para cobrar no Asaas.');return}
  if(asaasConnected===null)await loadAsaasStatus();
- if(!asaasConnected){toast('Asaas não conectado. Salve a chave em Ajustes.');tab('ajustes');return}
+ if(!asaasConnected){toast('Asaas não conectado.');tab('ajustes');return}
  const value=remaining(s,r),dueDate=r.dueDate<today()?today():r.dueDate;
  if(!await ask('Cobrar no Asaas?',lead.name+' · '+money(value)+' · vence '+dateBR(dueDate),'Cobrar'))return;
  const proposal=[...s.proposals].reverse().find(x=>x.leadId===lead.id&&x.clientDoc);
@@ -207,8 +219,8 @@ function renderProposals(){const open=state().proposals.filter(p=>['rascunho','e
 function renderSettings(){renderAsaasStatus();const f=$('#settings-form');if(!f.contains(document.activeElement))for(const field of f.elements)if(field.name)field.value=state().settings[field.name]??'';const legacy=store.demo?{old:{leads:[],proposals:[]},local:null}:store.legacy();$('#legacy-import').innerHTML=(legacy.old.leads.length||legacy.old.proposals.length?`<p class="small">${legacy.old.leads.length} contatos · ${legacy.old.proposals.length} propostas</p>${btn('import-legacy','Importar')}`:'')+(legacy.local&&(legacy.local.leads.length||legacy.local.proposals.length)?`${btn('import-local','Importar locais')}`:'')}
 function renderCounts(){const s=state();leadNames=new Map(s.leads.map(l=>[l.id,l.name]));let active=0;for(const l of s.leads)if(!l.archived)active++;$('#lead-count').textContent=active;$('#saved-total').textContent=active;const chip=$('#saved-chip');if(chip)chip.hidden=!active;let prepared=0;for(const c of s.campaigns)if(!c.archived)prepared+=c.recipients.length;$('#campaign-count').textContent=prepared}
 function renderCurrent(){if(!ready)return;renderCounts();switch(currentTab){case'visao':renderOverview();break;case'funil':renderPipeline();break;case'agenda':renderTasks();break;case'projetos':renderProjects();break;case'financeiro':renderFinance();break;case'mensagens':populateLeadSelect($('#message-lead'),'Selecionar');renderMessages();break;case'propostas':renderProposals();break;case'campanhas':campaigns?.render();break;case'ajustes':renderSettings();break;case'buscar':research?.refresh();break}}
-async function ensureResearch(){if(research)return research;if(!researchLoading)researchLoading=import('./crm-research.js?v=20261206-contato').then(m=>m.initResearch({getState:state,onSave:()=>commit(),toast})).then(x=>{research=x;if(currentTab==='buscar')research.refresh();return x}).catch(()=>{researchLoading=null;toast('Buscar indisponível.')});return researchLoading}
-async function ensureCampaigns(){if(campaigns)return campaigns;if(!campaignsLoading)campaignsLoading=import('./crm-outreach.js?v=20261206-contato').then(m=>{campaigns=m.initCampaigns({getState:state,onSave:()=>commit(),toast,download});if(currentTab==='campanhas')campaigns.render();return campaigns}).catch(()=>{campaignsLoading=null;toast('Campanhas indisponíveis.')});return campaignsLoading}
+async function ensureResearch(){if(research)return research;if(!researchLoading)researchLoading=import('./crm-research.js?v=20261206-hotfix3').then(m=>m.initResearch({getState:state,onSave:()=>commit(),toast})).then(x=>{research=x;if(currentTab==='buscar')research.refresh();return x}).catch(()=>{researchLoading=null;toast('Buscar indisponível.')});return researchLoading}
+async function ensureCampaigns(){if(campaigns)return campaigns;if(!campaignsLoading)campaignsLoading=import('./crm-outreach.js?v=20261206-hotfix3').then(m=>{campaigns=m.initCampaigns({getState:state,onSave:()=>commit(),toast,download});if(currentTab==='campanhas')campaigns.render();return campaigns}).catch(()=>{campaignsLoading=null;toast('Campanhas indisponíveis.')});return campaignsLoading}
 async function ensureFlow(){if(flow.length)return flow;if(!flowLoading)flowLoading=fetch('/assets/funil-mensagens.json').then(async r=>{if(!r.ok)throw Error();flow=(await r.json()).messages||[];if(flow.length&&!selectedMessage)selectedMessage=flow[0].shortcut;if(currentTab==='mensagens')renderMessages();return flow}).catch(()=>{flowLoading=null;toast('Mensagens indisponíveis.');return flow});return flowLoading}
 const options=(obj,value)=>Object.entries(obj).map(([k,label])=>`<option value="${esc(k)}" ${k===String(value)?'selected':''}>${esc(label)}</option>`).join('');
 function field(label,name,value='',type='text',extra=''){return `<label>${label}<input name="${name}" type="${type}" value="${esc(value??'')}" ${extra}></label>`}
@@ -237,6 +249,7 @@ function openLead(id){
   +(person?'<p class="contact-person">'+person+'</p>':'')
   +contactStatus(s,l,t)
   +'<div class="contact-actions">'+btn('new-conversation','Conversa',id,'blue')+btn('new-task-lead','Agendar retorno',id)+btn('new-proposal-lead','Nova proposta',id)+'</div>'
+  +(l.consent==='no'?'':(()=>{const done=approachForLead(s,id);return '<div class="contact-approach">'+(done?'<span>Abordagem registrada em '+dateBR(done.date)+'</span>'+btn('undo-approach','Desfazer',done.id,'secondary contact-approach-undo'):'<span>Abordagens hoje: <b>'+approachesOn(s).length+'/'+approachLimit(s)+'</b></span>'+btn('mark-approach','Marcar abordagem',id,'secondary'))+'</div>'})())
   +'<section class="contact-summary" aria-label="Resumo do contato"><div class="contact-summary-grid">'
   +'<div class="contact-summary-item"><span>Última conversa</span><b>'+esc(last?last.text:'Nenhuma')+'</b>'+(last?'<small>'+new Date(last.createdAt).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})+'</small>':'')+'</div>'
   +'<div class="contact-summary-item"><span>Próximo retorno</span><b>'+(t?esc(t.title):'Nenhum')+'</b>'+(t?'<small>'+dateBR(t.dueDate)+'</small>'+btn('edit-task','Editar',t.id,'contact-inline-action'):'')+'</div>'
@@ -297,6 +310,8 @@ async function action(name,id){const s=state();switch(name){
  case'new-lead':openLead();break;
  case'edit-lead-fields':editLead(id);break;
  case'new-conversation':openConversation(id);break;
+ case'mark-approach':await markApproach(id);break;
+ case'undo-approach':{if(undoApproach(s,id)){commit('Abordagem desfeita.');renderWhatsAppApproach();if($('#editor').open&&editorKind==='lead-view')openLead(editorId)}break}
  case'lose-lead':editor('lost','Perdido',area('Motivo *','lostReason','',2,'required'),'',id);break;
  case'receivable-lead':openReceivable(id);break;
  case'accept-proposal':{const p=s.proposals.find(p=>p.id===id);if(!p)break;if(p.status==='aceita'){openLead(p.leadId);break}const lead=s.leads.find(l=>l.id===p.leadId);if(lead?.stage==='encerrado'){toast('Confira a etapa.');break}if(!(p.priceCents>0)){toast('Informe o valor.');openProposal(id);break}if(await ask('Aceite?',p.client+' · '+money(p.priceCents),'Confirmar')){p.status='aceita';p.acceptedAt=p.acceptedAt||today();p.updatedAt=new Date().toISOString();const l=s.leads.find(l=>l.id===p.leadId);if(l&&l.consent!=='no')l.stage='cliente';activity(s,p.leadId,'Aceite: '+p.number,'proposta');ensureProposalReceivable(s,p);commit('Aceite salvo. Conta criada no Financeiro.');openLead(p.leadId)}break}
@@ -321,13 +336,13 @@ async function action(name,id){const s=state();switch(name){
  case'retry':await store.flush();break;case'reload-cloud':if(await ask('Recarregar?','','Baixar e recarregar')){backup();await store.reload();renderCurrent()}break;
  case'import-legacy':if(!store.demo)await importState(store.legacy().old);break;case'import-local':if(!store.demo&&store.legacy().local)await importState(store.legacy().local);break;case'close-editor':$('#editor').close();break;
  }}
-document.addEventListener('click',event=>{const wa=event.target.closest('[data-whatsapp]');if(wa){openWhatsAppChoice(wa.dataset.whatsapp);return}const b=event.target.closest('[data-action],[data-tab]');if(!b||!ready||b.disabled)return;if(b.dataset.tab){tab(b.dataset.tab);if(b.dataset.stage){$('#stage-filter').value=b.dataset.stage;renderPipeline()}return}Promise.resolve(action(b.dataset.action,b.dataset.id)).catch(e=>toast(e.message||'Erro.'))});
+document.addEventListener('click',event=>{const wa=event.target.closest('[data-whatsapp]');if(wa){openWhatsAppChoice(wa.dataset.whatsapp,wa.dataset.leadId||'');return}const b=event.target.closest('[data-action],[data-tab]');if(!b||!ready||b.disabled)return;if(b.dataset.tab){tab(b.dataset.tab);if(b.dataset.stage){$('#stage-filter').value=b.dataset.stage;renderPipeline()}return}Promise.resolve(action(b.dataset.action,b.dataset.id)).catch(e=>toast(e.message||'Erro.'))});
 $('#whatsapp-choice-close').onclick=()=>$('#whatsapp-choice').close();$('#whatsapp-desktop').addEventListener('click',()=>$('#whatsapp-choice').close());$('#whatsapp-web').addEventListener('click',()=>$('#whatsapp-choice').close());$('#whatsapp-choice').addEventListener('click',e=>{if(e.target.id==='whatsapp-choice')e.target.close()});
 $('#asaas-charge-close').onclick=()=>$('#asaas-charge').close();$('#asaas-charge').addEventListener('click',e=>{if(e.target.id==='asaas-charge')e.target.close()});
 $('#asaas-copy-pix').onclick=async()=>{const r=state().receivables.find(x=>x.id===asaasDialogReceivable);if(!r?.asaasPixPayload)return;try{await navigator.clipboard.writeText(r.asaasPixPayload);toast('Pix copiado.')}catch{toast('Não copiou o Pix.')}};
 $('#asaas-key-form').addEventListener('submit',async e=>{e.preventDefault();if(store.demo){toast('Demonstração isolada: chave desativada.');return}const input=$('#asaas-key'),key=input.value.trim();if(!key){toast('Cole a chave do Asaas.');return}try{await asaasRequest('/api/asaas/key',{method:'POST',body:JSON.stringify({key})});input.value='';asaasConnected=true;renderAsaasStatus();toast('Asaas conectado.')}catch(error){toast(error.message)}});
 $('#asaas-disconnect').onclick=async()=>{if(store.demo)return;if(!await ask('Remover chave do Asaas?','','Remover'))return;try{await asaasRequest('/api/asaas/key',{method:'DELETE'});asaasConnected=false;renderAsaasStatus();toast('Chave removida.')}catch(error){toast(error.message)}};
-$('#editor-form').addEventListener('submit',saveEditor);$('#settings-form').addEventListener('submit',e=>{e.preventDefault();Object.assign(state().settings,Object.fromEntries(new FormData(e.target)));commit('Dados salvos.')});
+$('#editor-form').addEventListener('submit',saveEditor);$('#settings-form').addEventListener('submit',e=>{e.preventDefault();Object.assign(state().settings,Object.fromEntries(new FormData(e.target)));store.state=normalizeState(state());commit('Dados salvos.')});
 document.addEventListener('keydown',e=>{if(!$('#sidebar').classList.contains('open'))return;if(e.key==='Escape')setMenu(false,true);if(e.key==='Tab'){const nodes=[...$('#sidebar').querySelectorAll('a,button,summary')].filter(x=>!x.disabled&&x.getClientRects().length);const first=nodes[0],last=nodes.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});$('#mobile-menu').onclick=()=>setMenu(!$('#sidebar').classList.contains('open'));$('#close-menu').onclick=$('#menu-backdrop').onclick=()=>setMenu(false,true);window.addEventListener('hashchange',()=>{const name=location.hash.slice(1);if(name!==currentTab)tab(name)});window.addEventListener('resize',()=>{setMenu(false)});$('#view-toggle').onclick=()=>{listView=!listView;$('#view-toggle').textContent=listView?'Colunas':'Lista';renderPipeline()};
 let pipelineFrame=0;const schedulePipeline=()=>{if(pipelineFrame)return;pipelineFrame=requestAnimationFrame(()=>{pipelineFrame=0;renderPipeline()})};for(const id of ['lead-filter','stage-filter','priority-filter','archived-filter'])$('#'+id).addEventListener(id==='lead-filter'?'input':'change',schedulePipeline);
 $('#task-filter').onchange=renderTasks;$('#project-filter').onchange=renderProjects;$('#finance-filter').onchange=renderFinance;let messageFrame=0;$('#message-filter').oninput=()=>{if(messageFrame)return;messageFrame=requestAnimationFrame(()=>{messageFrame=0;renderMessageList()})};$('#message-list').onclick=e=>{const b=e.target.closest('[data-message]');if(!b)return;selectedMessage=b.dataset.message;$$('#message-list .msg-model').forEach(x=>{const on=x.dataset.message===selectedMessage;x.classList.toggle('is-on',on);x.setAttribute('aria-selected',String(on))});renderMessageWork()};$('#message-lead').onchange=renderMessages;
@@ -346,7 +361,7 @@ if(new URLSearchParams(location.search).get('carteira')==='nova'){
  $('#storage-banner').hidden=false;$('#storage-banner').innerHTML='<a class="button secondary" href="/studio">Abrir CRM</a>';
  $('#tab-visao').hidden=true;
 }else{
- await store.init();
+ try{await store.init()}catch{store.mode='local';renderStorage()}
  document.addEventListener('pointerdown',()=>document.documentElement.dataset.input='pointer');document.addEventListener('keydown',()=>document.documentElement.dataset.input='keyboard');
  ready=true;tab(location.hash.slice(1)||'visao');maybeShowDemoTour();
 }

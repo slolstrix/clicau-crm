@@ -1,20 +1,22 @@
 import {normalizeState} from './crm-core.js';
+import {authenticatedUser} from './access-auth.mjs';
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Vary':'Cookie'}});
 export async function crmApi(request,env={}){
  if(new URL(request.url).searchParams.get('carteira')==='nova')return reply({error:'Este endereço de carteira não está disponível.'},410);
- const userId=request.headers.get('oai-authenticated-user-id');
- if(!env.DB)return request.method==='GET'?reply({mode:'local',authenticated:!!userId,cloudAvailable:false}):reply({error:'Armazenamento de conta indisponível; mantenha a cópia local.'},503);
- if(!userId)return reply({mode:'signin',authenticated:false,cloudAvailable:true},401);
+ const auth=await authenticatedUser(request,env);
+ if(!env.DB)return request.method==='GET'?reply({mode:'local',authenticated:!!auth,cloudAvailable:false}):reply({error:'Armazenamento de conta indisponível; mantenha a cópia local.'},503);
+ if(!auth)return reply({mode:'signin',authenticated:false,cloudAvailable:true},401);
+ const userId=auth.userId;
  const url=new URL(request.url);if(request.headers.get('sec-fetch-site')==='cross-site'||request.headers.has('origin')&&request.headers.get('origin')!==url.origin)return reply({error:'Origem não autorizada.'},403);
- const mode=env.CRM_LOCAL_PREVIEW==='1'?'local-server':'cloud';
+ const mode=auth.mode;
  if(request.method==='GET'){
   const row=await env.DB.prepare('SELECT data_json, revision, updated_at FROM crm_workspaces WHERE user_id = ?').bind(userId).first();
   return reply({authenticated:true,cloudAvailable:true,mode,userId,revision:row?.revision||0,state:row?JSON.parse(row.data_json):null});
  }
  if(request.method!=='PUT')return reply({error:'Método não permitido.'},405);
  if(!request.headers.get('content-type')?.includes('application/json'))return reply({error:'Use um documento JSON.'},415);
- if(Number(request.headers.get('content-length')||0)>3e6)return reply({error:'O CRM excedeu o limite de gravação. Exporte um backup.'},413);
- const text=await request.text();if(text.length>3e6)return reply({error:'Arquivo muito grande.'},413);
+ if(Number(request.headers.get('content-length')||0)>1900000)return reply({error:'O CRM excedeu o limite de gravação. Exporte um backup.'},413);
+ const text=await request.text();if(text.length>1900000)return reply({error:'Arquivo muito grande.'},413);
  let data;try{data=JSON.parse(text)}catch{return reply({error:'Documento inválido.'},400)}
  if(!Number.isSafeInteger(data.revision)||data.revision<0||data.state?.version!==2||!Array.isArray(data.state.leads))return reply({error:'Confira o formato e a revisão do CRM.'},400);
  const limits={leads:5000,tasks:15000,projects:5000,proposals:5000,receivables:15000,payments:30000,activities:25000};
